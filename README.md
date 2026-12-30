@@ -58,10 +58,3 @@ Sebelum menjalankan aplikasi, pastikan 2 hal ini sudah terpasang di PC kamu:
      http://localhost:5000/api/download
      ```
    - Klik **Simpan Pengaturan**. Status di kanan atas akan berubah menjadi **API Terhubung**.
-
----
-
-## Catatan Penggunaan
-- Jika Instagram/YouTube membatasi akses sementara, kamu bisa menaruh file `cookies.txt` (hasil export ekstensi browser) di folder yang sama dengan `app.py`.
-- File `cookies.txt` sudah masuk daftar `.gitignore` sehingga aman dan tidak akan ikut ter-upload jika kamu melakukan fork/push.
-- Gunakan hanya untuk mengunduh konten milik sendiri atau dengan izin pemilik.
