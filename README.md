@@ -20,7 +20,7 @@ Sebelum menjalankan aplikasi, pastikan 2 hal ini sudah terpasang di PC kamu:
    Download dari [python.org](https://www.python.org/downloads/).  
    > **Penting:** Saat proses instalasi di Windows, pastikan mencentang **"Add Python to PATH"**.
 
-2. **FFmpeg** (Wajib untuk menggabungkan video HD + audio dan konversi MP3)  
+2. **FFmpeg** (Wajib untuk menggabungkan video HD + audio dan konversi MP3)
    - **Windows (via Winget di PowerShell / CMD):**
      ```bash
      winget install Gyan.FFmpeg
@@ -33,7 +33,7 @@ Sebelum menjalankan aplikasi, pastikan 2 hal ini sudah terpasang di PC kamu:
 
 1. **Download / Clone repository ini:**
    ```bash
-   git clone https://github.com/USERNAME_KAMU/MediaGrab.git
+   git clone https://github.com/nurimanhadiyana/MediaGrab.git
    cd MediaGrab
    ```
    *(Atau klik tombol hijau **Code → Download ZIP**, lalu ekstrak ke folder di PC.)*
