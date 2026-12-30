@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="id" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediaGrab v2.0 - Universal Media Downloader</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        ig: {
+                            pink: '#E1306C',
+                            purple: '#833AB4',
+                            orange: '#F77737',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #09090b;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(131, 58, 180, 0.14) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(225, 48, 108, 0.12) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(247, 119, 55, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+        .ig-gradient-text {
+            background: linear-gradient(90deg, #F77737, #E1306C, #833AB4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .ig-gradient-bg {
+            background: linear-gradient(135deg, #F77737 0%, #E1306C 50%, #833AB4 100%);
+        }
+        .glass-card {
+            background: rgba(24, 24, 27, 0.72);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="text-zinc-100 min-h-screen flex flex-col antialiased selection:bg-pink-500/30 selection:text-pink-200">
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Header -->
+    <header class="w-full border-b border-white/5 bg-zinc-950/60 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl ig-gradient-bg flex items-center justify-center shadow-lg shadow-pink-500/20 shrink-0">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-extrabold tracking-tight leading-none">Media<span class="ig-gradient-text">Grab</span></h1>
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-pink-500/15 text-pink-300 border border-pink-500/25">v2.0</span>
+                    </div>
+                    <p class="text-[11px] text-zinc-400 mt-0.5 hidden sm:block">Unduh foto &amp; video dari Instagram, TikTok, YouTube &amp; 1000+ situs</p>
+                </div>
+            </div>
+
+            <!-- Status Pill & Settings Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="modeBadge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+                    <span>Mode Demo</span>
+                </div>
+                <button id="toggleSettingsBtn" type="button" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-white/10 transition active:scale-95">
+                    <svg class="w-4 h-4 text-zinc-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    <span class="hidden sm:inline">API Config</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8">
+
+        <!-- Collapsible API Settings Panel -->
+        <section id="settingsPanel" class="hidden glass-card rounded-2xl p-5 sm:p-6 animate-fade-in-up border-pink-500/20">
+            <div class="flex items-start justify-between gap-4 mb-4">
+                <div>
+                    <h2 class="text-sm font-semibold text-white flex items-center gap-2">
+                        <svg class="w-4 h-4 text-pink-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7"></path>
+                        </svg>
+                        Konfigurasi Backend / API Kustom (Opsional)
+                    </h2>
+                    <p class="text-xs text-zinc-400 mt-1">
+                        Secara default, aplikasi berjalan dalam <strong class="text-amber-300">Mode Demo</strong> karena batasan CORS browser. Masukkan endpoint API backend Anda (misal <code class="text-zinc-200 bg-zinc-800 px-1 rounded">http://localhost:5000/api/download</code>) untuk mengambil media asli.
+                    </p>
+                </div>
+                <button id="closeSettingsBtn" type="button" class="text-zinc-400 hover:text-white p-1 rounded-lg hover:bg-white/5 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                    </svg>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="apiEndpointInput" class="block text-xs font-medium text-zinc-300 mb-1.5">URL Endpoint API</label>
+                    <input id="apiEndpointInput" type="url" placeholder="http://localhost:5000/api/download"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500 transition">
+                </div>
+                <div>
+                    <label for="apiKeyInput" class="block text-xs font-medium text-zinc-300 mb-1.5">API Key / Token (Opsional)</label>
+                    <input id="apiKeyInput" type="password" placeholder="Masukkan x-api-key atau Bearer token"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900/90 border border-white/10 text-sm text-white placeholder:text-zinc-500 focus:outline-none focus:ring-2 focus:ring-pink-500/50 focus:border-pink-500 transition">
+                </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-white/5">
+                <p class="text-[11px] text-zinc-500">
+                    Format respons JSON yang diharapkan: <code class="text-zinc-300 bg-zinc-800 px-1.5 py-0.5 rounded">{ username, caption, images: [{ url, resolution }] }</code>
+                </p>
+                <div class="flex flex-wrap items-center gap-2">
+                    <button id="updateYtdlpBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium text-sky-300 hover:text-sky-200 bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/25 flex items-center gap-1.5 transition active:scale-95">
+                        <svg id="updateYtdlpIcon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span id="updateYtdlpText">Update yt-dlp</span>
+                    </button>
+                    <button id="resetApiBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium text-zinc-300 hover:text-white bg-zinc-800/80 hover:bg-zinc-700 border border-white/5 transition">
+                        Reset ke Demo
+                    </button>
+                    <button id="saveApiBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-white ig-gradient-bg hover:opacity-90 shadow-lg shadow-pink-500/20 transition active:scale-95">
+                        Simpan Pengaturan
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hero & Search Box -->
+        <section class="text-center max-w-3xl mx-auto space-y-6">
+            <div class="space-y-2.5">
+                <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white">
+                    Download Media <span class="ig-gradient-text">Universal</span> dengan Cepat
+                </h2>
+                <p class="text-sm sm:text-base text-zinc-400 max-w-xl mx-auto">
+                    Tempel tautan Instagram, TikTok, YouTube, X, Reddit, atau 1000+ situs lain untuk melihat pratinjau dan mengunduh sesuai resolusi pilihanmu (lengkap dengan auto-merge audio &amp; progress bar real-time).
+                </p>
+                <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-pink-500/10 text-pink-300 border border-pink-500/20">Instagram</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-zinc-800 text-zinc-200 border border-white/10">TikTok</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-rose-500/10 text-rose-300 border border-rose-500/20">YouTube / Music</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-sky-500/10 text-sky-300 border border-sky-500/20">X</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-orange-500/10 text-orange-300 border border-orange-500/20">Reddit</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">Lainnya</span>
+                </div>
+            </div>
+
+            <!-- Input Card -->
+            <div class="glass-card rounded-2xl p-2 sm:p-2.5 shadow-2xl shadow-black/40">
+                <form id="fetchForm" class="flex flex-col sm:flex-row gap-2">
+                    <div class="relative flex-1 flex items-center">
+                        <div class="pl-3.5 pr-2 text-zinc-500 pointer-events-none">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path>
+                            </svg>
+                        </div>
+                        <input id="urlInput" type="text" placeholder="Tempel link Instagram, TikTok, YouTube, X, Reddit, dll..." autocomplete="off"
+                            class="w-full py-3 pr-24 bg-transparent text-sm sm:text-base text-white placeholder:text-zinc-500 focus:outline-none">
+
+                        <!-- Inline Action Buttons -->
+                        <div class="absolute right-2 flex items-center gap-1">
+                            <button id="clearBtn" type="button" title="Hapus teks" class="hidden p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-zinc-800 transition">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
+                                </svg>
+                            </button>
+                            <button id="pasteBtn" type="button" class="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 border border-white/5 transition active:scale-95">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path>
+                                </svg>
+                                <span>Tempel</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button id="fetchBtn" type="submit" class="sm:w-auto w-full px-6 py-3 rounded-xl font-semibold text-sm text-white ig-gradient-bg hover:opacity-95 shadow-lg shadow-pink-500/25 flex items-center justify-center gap-2 transition active:scale-[0.98] shrink-0">
+                        <span id="fetchBtnText">Ambil Media</span>
+                        <svg id="fetchBtnSpinner" class="hidden w-4 h-4 animate-spin text-white" fill="none" viewBox="0 0 24 24">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Helper / Playlist Toggle & Quick Try -->
+            <div class="flex flex-wrap items-center justify-center gap-4 text-xs">
+                <label class="inline-flex items-center gap-2 cursor-pointer select-none px-3 py-1 rounded-full bg-zinc-900/80 border border-white/10 text-zinc-300 hover:border-pink-500/40 transition">
+                    <input id="playlistToggle" type="checkbox" class="accent-pink-500 w-3.5 h-3.5 rounded">
+                    <span>Mode Playlist (YouTube / Music)</span>
+                </label>
+                <span id="validationError" class="hidden text-rose-400 font-medium flex items-center gap-1"></span>
+                <button id="trySampleBtn" type="button" class="text-zinc-400 hover:text-pink-400 underline underline-offset-4 decoration-zinc-700 hover:decoration-pink-400/50 transition">
+                    Coba Contoh Link
+                </button>
+            </div>
+        </section>
+
+        <!-- Loading Skeleton -->
+        <section id="loadingSection" class="hidden space-y-4">
+            <div class="glass-card rounded-2xl p-5 flex items-center gap-4 animate-pulse">
+                <div class="w-12 h-12 rounded-full bg-zinc-800 shrink-0"></div>
+                <div class="flex-1 space-y-2">
+                    <div class="h-4 w-36 bg-zinc-800 rounded"></div>
+                    <div class="h-3 w-3/4 bg-zinc-800/70 rounded"></div>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="glass-card rounded-2xl overflow-hidden animate-pulse h-80 bg-zinc-900"></div>
+                <div class="glass-card rounded-2xl overflow-hidden animate-pulse h-80 bg-zinc-900"></div>
+                <div class="glass-card rounded-2xl overflow-hidden animate-pulse h-80 bg-zinc-900 hidden lg:block"></div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="resultsSection" class="hidden space-y-5 animate-fade-in-up">
+            <!-- Post Metadata Card -->
+            <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3.5 min-w-0">
+                    <div class="w-11 h-11 rounded-full ig-gradient-bg p-0.5 shrink-0">
+                        <div class="w-full h-full rounded-full bg-zinc-900 flex items-center justify-center text-sm font-bold text-white" id="postAvatar">
+                            MG
+                        </div>
+                    </div>
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h3 id="postUsername" class="text-sm font-bold text-white truncate">@bandung.visual</h3>
+                            <span id="postCountBadge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-pink-500/15 text-pink-300 border border-pink-500/20">3 Media</span>
+                            <span id="resultModeTag" class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20">Pratinjau Demo</span>
+                        </div>
+                        <p id="postCaption" class="text-xs text-zinc-400 mt-1 line-clamp-2"></p>
+                    </div>
+                </div>
+
+                <button id="downloadAllBtn" type="button" class="shrink-0 px-4 py-2.5 rounded-xl text-xs font-semibold bg-white text-zinc-950 hover:bg-zinc-200 flex items-center justify-center gap-2 transition active:scale-95 shadow-lg">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                    </svg>
+                    <span>Download Semua</span>
+                </button>
+            </div>
+
+            <!-- Images Grid -->
+            <div id="imagesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+        <!-- Recent History Section -->
+        <section class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+            <div class="flex items-center justify-between gap-2">
+                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                    <svg class="w-4 h-4 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Riwayat Tautan
+                </h3>
+                <button id="clearHistoryBtn" type="button" class="hidden text-xs text-zinc-400 hover:text-rose-400 transition">
+                    Hapus Riwayat
+                </button>
+            </div>
+
+            <div id="historyList" class="space-y-2">
+                <!-- Dynamically populated -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-white/5 py-6 mt-auto">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-zinc-500">
+            <p>MediaGrab v2.0 &copy; 2026 &mdash; Universal Media Downloader</p>
+            <p>Gunakan hanya untuk mengunduh konten milik sendiri atau dengan izin pemilik.</p>
+        </div>
+    </footer>
+
+    <!-- Floating Real-Time Download Progress Card (v1.5) -->
+    <div id="progressCard" class="hidden fixed bottom-16 left-5 z-50 w-72 sm:w-80 glass-card rounded-2xl p-4 shadow-2xl shadow-black/50 border border-pink-500/25 animate-fade-in-up">
+        <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span id="progressStatus" class="text-xs font-semibold text-white truncate">Menyiapkan download...</span>
+            <span id="progressPercent" class="text-xs font-bold text-pink-300 shrink-0">0%</span>
+        </div>
+        <div class="w-full h-2 bg-zinc-800 rounded-full overflow-hidden">
+            <div id="progressBar" class="h-full ig-gradient-bg transition-all duration-300 ease-out" style="width: 0%;"></div>
+        </div>
+        <div class="flex items-center justify-between gap-2 mt-1.5 text-[11px] text-zinc-400">
+            <span id="progressSpeed">&nbsp;</span>
+            <span id="progressEta">&nbsp;</span>
+        </div>
+    </div>
+
+    <!-- Floating Server Status Indicator -->
+    <div id="serverStatusPill" class="fixed bottom-5 left-5 z-50 flex items-center gap-2.5 bg-zinc-900/95 border border-zinc-700/80 px-3.5 py-2 rounded-full text-xs font-medium text-zinc-100 shadow-xl shadow-black/40 backdrop-blur-md">
+        <span id="srv-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
+        <span id="srv-text" class="whitespace-nowrap">Mengecek...</span>
+    </div>
+
+    <script>
+        // ============================
+        // State & Storage Keys
+        // ============================
+        const STORAGE_KEYS = {
+            api: 'iggrab_api_config_v1',
+            history: 'iggrab_history_v1'
+        };
+
+        let apiConfig = { endpoint: '', apiKey: '' };
+        let currentImages = [];
+        let historyItems = [];
+
+        // Demo data fallback for Preview / Offline Mode
+        const DEMO_POSTS = [
+            {
+                username: 'bandung.visual',
+                caption: 'Sore santai di sudut Kota Bandung. Warna langitnya lagi hangat banget buat diabadikan! #bandung #photography #aesthetic',
+                images: [
+                    { url: 'https://placehold.co/800x1000/18181b/f472b6?text=MediaGrab+Slide+1+(HD)', resolution: '1080x1350' },
+                    { url: 'https://placehold.co/800x1000/1f2937/fb923c?text=MediaGrab+Slide+2+(HD)', resolution: '1080x1350' },
+                    { url: 'https://placehold.co/800x1000/312e81/c084fc?text=MediaGrab+Slide+3+(HD)', resolution: '1080x1350' }
+                ]
+            }
+        ];
+
+        // ============================
+        // DOM Elements
+        // ============================
+        const els = {
+            modeBadge: document.getElementById('modeBadge'),
+            toggleSettingsBtn: document.getElementById('toggleSettingsBtn'),
+            closeSettingsBtn: document.getElementById('closeSettingsBtn'),
+            settingsPanel: document.getElementById('settingsPanel'),
+            apiEndpointInput: document.getElementById('apiEndpointInput'),
+            apiKeyInput: document.getElementById('apiKeyInput'),
+            saveApiBtn: document.getElementById('saveApiBtn'),
+            resetApiBtn: document.getElementById('resetApiBtn'),
+            updateYtdlpBtn: document.getElementById('updateYtdlpBtn'),
+            updateYtdlpIcon: document.getElementById('updateYtdlpIcon'),
+            updateYtdlpText: document.getElementById('updateYtdlpText'),
+            fetchForm: document.getElementById('fetchForm'),
+            urlInput: document.getElementById('urlInput'),
+            clearBtn: document.getElementById('clearBtn'),
+            pasteBtn: document.getElementById('pasteBtn'),
+            fetchBtn: document.getElementById('fetchBtn'),
+            fetchBtnText: document.getElementById('fetchBtnText'),
+            fetchBtnSpinner: document.getElementById('fetchBtnSpinner'),
+            playlistToggle: document.getElementById('playlistToggle'),
+            validationError: document.getElementById('validationError'),
+            trySampleBtn: document.getElementById('trySampleBtn'),
+            loadingSection: document.getElementById('loadingSection'),
+            resultsSection: document.getElementById('resultsSection'),
+            postAvatar: document.getElementById('postAvatar'),
+            postUsername: document.getElementById('postUsername'),
+            postCountBadge: document.getElementById('postCountBadge'),
+            resultModeTag: document.getElementById('resultModeTag'),
+            postCaption: document.getElementById('postCaption'),
+            downloadAllBtn: document.getElementById('downloadAllBtn'),
+            imagesGrid: document.getElementById('imagesGrid'),
+            historyList: document.getElementById('historyList'),
+            clearHistoryBtn: document.getElementById('clearHistoryBtn'),
+            toastContainer: document.getElementById('toastContainer')
+        };
+
+        // ============================
+        // Utilities
+        // ============================
+        function showToast(message, type = 'info') {
+            const toast = document.createElement('div');
+            const styles = {
+                success: 'bg-emerald-500/15 border-emerald-500/30 text-emerald-200',
+                error: 'bg-rose-500/15 border-rose-500/30 text-rose-200',
+                info: 'bg-zinc-900/95 border-white/10 text-zinc-100'
+            };
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium shadow-xl backdrop-blur-md animate-fade-in-up ${styles[type] || styles.info}`;
+            toast.textContent = message;
+            els.toastContainer.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3200);
+        }
+
+        function sanitizeFilename(name, maxLen = 80) {
+            if (!name) return 'mediagrab_media';
+            return String(name)
+                .replace(/[<>:"/\\|?*\x00-\x1f]/g, '')
+                .replace(/\s+/g, ' ')
+                .trim()
+                .replace(/\.+$/, '')
+                .slice(0, maxLen)
+                .trim() || 'mediagrab_media';
+        }
+
+        function isValidInstagramUrl(url) {
+            return /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(url.trim());
+        }
+
+        function getApiOrigin() {
+            const base = (apiConfig.endpoint || '').trim();
+            if (base) {
+                try {
+                    return new URL(base).origin;
+                } catch {
+                    return 'http://localhost:5000';
+                }
+            }
+            return 'http://localhost:5000';
+        }
+
+        function loadState() {
+            try {
+                const savedApi = localStorage.getItem(STORAGE_KEYS.api);
+                if (savedApi) apiConfig = JSON.parse(savedApi);
+            } catch {
+                apiConfig = { endpoint: '', apiKey: '' };
+            }
+
+            try {
+                const savedHistory = localStorage.getItem(STORAGE_KEYS.history);
+                if (savedHistory) historyItems = JSON.parse(savedHistory);
+            } catch {
+                historyItems = [];
+            }
+        }
+
+        function updateModeUI() {
+            const hasEndpoint = Boolean((apiConfig.endpoint || '').trim());
+            els.apiEndpointInput.value = apiConfig.endpoint || '';
+            els.apiKeyInput.value = apiConfig.apiKey || '';
+
+            if (hasEndpoint) {
+                els.modeBadge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20';
+                els.modeBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>API Terhubung</span>';
+            } else {
+                els.modeBadge.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20';
+                els.modeBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span><span>Mode Demo</span>';
+            }
+        }
+
+        function setLoading(isLoading) {
+            els.fetchBtn.disabled = isLoading;
+            els.fetchBtnText.textContent = isLoading ? 'Memproses...' : 'Ambil Media';
+            els.fetchBtnSpinner.classList.toggle('hidden', !isLoading);
+            els.loadingSection.classList.toggle('hidden', !isLoading);
+            if (isLoading) els.resultsSection.classList.add('hidden');
+        }
+
+        function renderHistory() {
+            els.clearHistoryBtn.classList.toggle('hidden', historyItems.length === 0);
+
+            if (historyItems.length === 0) {
+                els.historyList.innerHTML = '<p class="text-xs text-zinc-500">Belum ada riwayat tautan yang diambil.</p>';
+                return;
+            }
+
+            els.historyList.innerHTML = historyItems.map((item, idx) => `
+                <div class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-zinc-900/60 border border-white/5 hover:border-white/10 transition">
+                    <div class="min-w-0">
+                        <p class="text-xs font-medium text-zinc-200 truncate">${item.url}</p>
+                        <p class="text-[11px] text-zinc-500">@${item.username} &bull; ${item.count} media</p>
+                    </div>
+                    <button type="button" onclick="reuseHistory(${idx})" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-medium bg-zinc-800 hover:bg-zinc-700 text-zinc-200 transition">
+                        Pakai
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.reuseHistory = function(index) {
+            const item = historyItems[index];
+            if (!item) return;
+            els.urlInput.value = item.url;
+            els.clearBtn.classList.remove('hidden');
+            els.fetchForm.requestSubmit();
+        };
+
+        function addToHistory(url, username, count) {
+            historyItems = [{ url, username, count }, ...historyItems.filter(i => i.url !== url)].slice(0, 6);
+            try {
+                localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(historyItems));
+            } catch {}
+            renderHistory();
+        }
+
+        async function downloadImage(url, filename, jobId = null) {
+            let pollTimer = null;
+            const progressCard = document.getElementById('progressCard');
+            const progressStatus = document.getElementById('progressStatus');
+            const progressPercent = document.getElementById('progressPercent');
+            const progressBar = document.getElementById('progressBar');
+            const progressSpeed = document.getElementById('progressSpeed');
+            const progressEta = document.getElementById('progressEta');
+
+            if (jobId && progressCard) {
+                progressCard.classList.remove('hidden');
+                progressStatus.textContent = 'Menyiapkan download...';
+                progressPercent.textContent = '0%';
+                progressBar.style.width = '0%';
+                progressSpeed.textContent = '';
+                progressEta.textContent = '';
+
+                const progressBase = getApiOrigin();
+                pollTimer = setInterval(async () => {
+                    try {
+                        const pRes = await fetch(`${progressBase}/api/progress?job_id=${encodeURIComponent(jobId)}`);
+                        if (!pRes.ok) return;
+                        const pData = await pRes.json();
+                        const pct = Math.max(0, Math.min(100, Number(pData.percent) || 0));
+                        progressStatus.textContent = pData.message || 'Memproses...';
+                        progressPercent.textContent = `${pct.toFixed(pct === 100 ? 0 : 1)}%`;
+                        progressBar.style.width = `${pct}%`;
+                        progressSpeed.textContent = pData.speed || '';
+                        progressEta.textContent = pData.eta ? `Sisa: ${pData.eta}` : '';
+                    } catch {
+                        // Abaikan error polling sementara
+                    }
+                }, 500);
+            }
+
+            try {
+                const res = await fetch(url);
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const blob = await res.blob();
+                const blobUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = blobUrl;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(blobUrl);
+
+                if (jobId && progressCard) {
+                    progressStatus.textContent = 'Download selesai!';
+                    progressPercent.textContent = '100%';
+                    progressBar.style.width = '100%';
+                    progressSpeed.textContent = '';
+                    progressEta.textContent = '';
+                    setTimeout(() => progressCard.classList.add('hidden'), 2200);
+                }
+                showToast(`Mengunduh ${filename}`, 'success');
+            } catch {
+                if (jobId && progressCard) progressCard.classList.add('hidden');
+                window.open(url, '_blank', 'noopener,noreferrer');
+                showToast('Membuka media di tab baru.', 'info');
+            } finally {
+                if (pollTimer) clearInterval(pollTimer);
+            }
+        }
+
+        function renderResults(data, isDemo) {
+            const username = data.username || 'media';
+            const images = Array.isArray(data.images) ? data.images : [];
+            const postUrl = els.urlInput.value.trim();
+            const igMatch = postUrl.match(/(?:instagram\.com|instagr\.am)\/(?:[^/]+\/)?(?:p|reels?|tv)\/([^/?#&]+)/i);
+            const baseTitle = igMatch
+                ? sanitizeFilename(`ig_${username}_${igMatch[1]}`, 65)
+                : sanitizeFilename(data.caption || username, 65);
+
+            currentImages = images;
+
+            els.postAvatar.textContent = username.slice(0, 2).toUpperCase();
+            els.postUsername.textContent = `@${username}`;
+            els.postCountBadge.textContent = `${images.length} Media`;
+            els.postCaption.textContent = data.caption || 'Tidak ada caption.';
+
+            els.resultModeTag.textContent = isDemo ? 'Pratinjau Demo' : 'Live API';
+            els.resultModeTag.className = isDemo
+                ? 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-amber-500/10 text-amber-300 border border-amber-500/20'
+                : 'px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20';
+
+            els.imagesGrid.innerHTML = images.map((img, i) => {
+                const isVideo = img.type === 'video' || img.type === 'audio';
+                const ext = img.type === 'audio' ? 'mp3' : (isVideo ? 'mp4' : 'jpg');
+                const suffix = images.length > 1 ? `_${i + 1}` : '';
+                const filename = `${baseTitle}${suffix}.${ext}`;
+                const safeUrl = img.url || '';
+                const posterUrl = img.thumbnail || '';
+                const resLabel = img.resolution || (isVideo ? 'MP4' : 'HD');
+                const formats = Array.isArray(img.formats) ? img.formats : [];
+                const qualitySelectHtml = isVideo && formats.length > 0
+                    ? `<select onchange="selectVideoQuality(${i}, this.value)"
+                            class="w-full px-2.5 py-1.5 rounded-lg bg-zinc-900 border border-white/10 text-[11px] text-zinc-200 focus:outline-none focus:border-pink-500">
+                            ${formats.map((fmt, fi) => `<option value="${fi}">${fmt.label}</option>`).join('')}
+                       </select>`
+                    : '';
+                return `
+                    <div class="glass-card rounded-2xl overflow-hidden flex flex-col border border-white/10 group">
+                        <div class="relative aspect-[4/5] bg-zinc-900 overflow-hidden">
+                            ${isVideo
+                                ? `<video id="vid-${i}" src="${safeUrl}" poster="${posterUrl}" controls playsinline class="w-full h-full object-cover"></video>`
+                                : `<img src="${safeUrl}" alt="Media ${i + 1}" loading="lazy"
+                                    class="w-full h-full object-cover group-hover:scale-[1.03] transition duration-300"
+                                    onerror="this.src='https://placehold.co/800x1000/18181b/e4e4e7?text=Gagal+Memuat+Gambar'">`
+                            }
+                            <span class="absolute top-3 left-3 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-black/65 text-white backdrop-blur-sm pointer-events-none">
+                                ${i + 1} / ${images.length}
+                            </span>
+                            <span id="res-${i}" class="absolute bottom-3 right-3 px-2 py-0.5 rounded-md text-[10px] font-semibold bg-black/65 text-zinc-200 backdrop-blur-sm pointer-events-none">
+                                ${resLabel}
+                            </span>
+                        </div>
+                        <div class="p-3.5 flex flex-col gap-2 bg-zinc-950/50">
+                            ${qualitySelectHtml}
+                            <div class="flex items-center justify-between gap-2">
+                                <span id="fname-${i}" class="text-[11px] text-zinc-400 truncate">${filename}</span>
+                                <button type="button" onclick="downloadSingle(${i})"
+                                    class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-zinc-800 hover:bg-zinc-700 text-white border border-white/10 flex items-center gap-1.5 transition active:scale-95">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                                    </svg>
+                                    Download
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            els.resultsSection.classList.remove('hidden');
+            const dlAllSpan = els.downloadAllBtn.querySelector('span');
+            if (dlAllSpan) {
+                dlAllSpan.textContent = images.length > 1 ? `Download ZIP (${images.length})` : 'Download Semua';
+            }
+        }
+
+        function bindEvents() {
+            els.toggleSettingsBtn.addEventListener('click', () => {
+                els.settingsPanel.classList.toggle('hidden');
+            });
+            els.closeSettingsBtn.addEventListener('click', () => {
+                els.settingsPanel.classList.add('hidden');
+            });
+
+            els.saveApiBtn.addEventListener('click', () => {
+                apiConfig.endpoint = els.apiEndpointInput.value.trim();
+                apiConfig.apiKey = els.apiKeyInput.value.trim();
+                try {
+                    localStorage.setItem(STORAGE_KEYS.api, JSON.stringify(apiConfig));
+                } catch {}
+                updateModeUI();
+                els.settingsPanel.classList.add('hidden');
+                showToast(apiConfig.endpoint ? 'Konfigurasi API disimpan.' : 'Kembali ke Mode Demo.', 'success');
+                checkServer();
+            });
+
+            els.resetApiBtn.addEventListener('click', () => {
+                apiConfig = { endpoint: '', apiKey: '' };
+                try {
+                    localStorage.removeItem(STORAGE_KEYS.api);
+                } catch {}
+                updateModeUI();
+                showToast('Pengaturan direset ke Mode Demo.', 'info');
+                checkServer();
+            });
+
+            if (els.updateYtdlpBtn) {
+                els.updateYtdlpBtn.addEventListener('click', async () => {
+                    els.updateYtdlpBtn.disabled = true;
+                    els.updateYtdlpText.textContent = 'Memperbarui...';
+                    els.updateYtdlpIcon.classList.add('animate-spin');
+                    showToast('Sedang memperbarui yt-dlp di belakang layar...', 'info');
+
+                    try {
+                        const res = await fetch(`${getApiOrigin()}/api/update-ytdlp`, { method: 'POST' });
+                        const data = await res.json().catch(() => ({}));
+                        if (!res.ok) {
+                            throw new Error(data.error || `HTTP ${res.status}: Gagal update yt-dlp.`);
+                        }
+                        showToast(data.message || 'yt-dlp berhasil diperbarui!', 'success');
+                    } catch (err) {
+                        showToast(err.message || 'Gagal memperbarui yt-dlp.', 'error');
+                    } finally {
+                        els.updateYtdlpBtn.disabled = false;
+                        els.updateYtdlpText.textContent = 'Update yt-dlp';
+                        els.updateYtdlpIcon.classList.remove('animate-spin');
+                    }
+                });
+            }
+
+            els.urlInput.addEventListener('input', () => {
+                els.clearBtn.classList.toggle('hidden', !els.urlInput.value);
+                els.validationError.classList.add('hidden');
+            });
+
+            els.clearBtn.addEventListener('click', () => {
+                els.urlInput.value = '';
+                els.clearBtn.classList.add('hidden');
+                els.urlInput.focus();
+            });
+
+            els.pasteBtn.addEventListener('click', async () => {
+                try {
+                    const text = await navigator.clipboard.readText();
+                    if (text) {
+                        els.urlInput.value = text.trim();
+                        els.clearBtn.classList.remove('hidden');
+                        showToast('Tautan ditempel dari clipboard.', 'info');
+                    }
+                } catch {
+                    showToast('Izin clipboard ditolak browser. Gunakan Ctrl+V.', 'error');
+                }
+            });
+
+            els.trySampleBtn.addEventListener('click', () => {
+                els.urlInput.value = 'https://www.instagram.com/p/C9ExampleDemo/';
+                els.clearBtn.classList.remove('hidden');
+                els.fetchForm.requestSubmit();
+            });
+
+            els.fetchForm.addEventListener('submit', handleFetch);
+
+            els.downloadAllBtn.addEventListener('click', async () => {
+                if (currentImages.length <= 1) {
+                    if (currentImages.length === 1) window.downloadSingle(0);
+                    return;
+                }
+                const postUrl = els.urlInput.value.trim();
+                const jobId = `zip_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+                const batchTitle = sanitizeFilename(els.postCaption.textContent || els.postUsername.textContent || 'mediagrab_batch', 50);
+                const payloadItems = currentImages.map((img, i) => {
+                    const fnameEl = document.getElementById(`fname-${i}`);
+                    return {
+                        url: img.url || '',
+                        source_url: img.source_url || postUrl,
+                        type: img.type || 'image',
+                        filename: fnameEl ? fnameEl.textContent : `media_${i + 1}`
+                    };
+                });
+
+                const progressCard = document.getElementById('progressCard');
+                const progressStatus = document.getElementById('progressStatus');
+                const progressPercent = document.getElementById('progressPercent');
+                const progressBar = document.getElementById('progressBar');
+                const progressSpeed = document.getElementById('progressSpeed');
+                const progressEta = document.getElementById('progressEta');
+                let pollTimer = null;
+
+                if (progressCard) {
+                    progressCard.classList.remove('hidden');
+                    progressStatus.textContent = `Menyiapkan ZIP (${payloadItems.length} item)...`;
+                    progressPercent.textContent = '0%';
+                    progressBar.style.width = '0%';
+                    progressSpeed.textContent = '';
+                    progressEta.textContent = '';
+                    const progressBase = getApiOrigin();
+                    pollTimer = setInterval(async () => {
+                        try {
+                            const pRes = await fetch(`${progressBase}/api/progress?job_id=${encodeURIComponent(jobId)}`);
+                            if (!pRes.ok) return;
+                            const pData = await pRes.json();
+                            const pct = Math.max(0, Math.min(100, Number(pData.percent) || 0));
+                            progressStatus.textContent = pData.message || 'Memproses ZIP...';
+                            progressPercent.textContent = `${pct.toFixed(pct === 100 ? 0 : 1)}%`;
+                            progressBar.style.width = `${pct}%`;
+                            progressSpeed.textContent = pData.speed || '';
+                            progressEta.textContent = '';
+                        } catch {}
+                    }, 600);
+                }
+
+                try {
+                    const res = await fetch(`${getApiOrigin()}/api/download-zip`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            title: batchTitle,
+                            items: payloadItems,
+                            job_id: jobId
+                        })
+                    });
+                    if (!res.ok) throw new Error(`HTTP ${res.status}: Gagal membuat file ZIP.`);
+                    const blob = await res.blob();
+                    const blobUrl = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = blobUrl;
+                    a.download = `${batchTitle}.zip`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    URL.revokeObjectURL(blobUrl);
+                    showToast(`Berhasil mengunduh ${batchTitle}.zip`, 'success');
+                    if (progressCard) {
+                        progressStatus.textContent = 'ZIP selesai!';
+                        progressPercent.textContent = '100%';
+                        progressBar.style.width = '100%';
+                        setTimeout(() => progressCard.classList.add('hidden'), 2200);
+                    }
+                } catch (err) {
+                    if (progressCard) progressCard.classList.add('hidden');
+                    showToast(err.message || 'Gagal mengunduh ZIP.', 'error');
+                } finally {
+                    if (pollTimer) clearInterval(pollTimer);
+                }
+            });
+
+            els.clearHistoryBtn.addEventListener('click', () => {
+                historyItems = [];
+                try {
+                    localStorage.removeItem(STORAGE_KEYS.history);
+                } catch {}
+                renderHistory();
+                showToast('Riwayat tautan dibersihkan.', 'info');
+            });
+        }
+
+        function init() {
+            loadState();
+            updateModeUI();
+            renderHistory();
+            bindEvents();
+        }
+
+        window.selectVideoQuality = function(mediaIndex, formatIndex) {
+            const media = currentImages[mediaIndex];
+            if (!media || !Array.isArray(media.formats)) return;
+            const chosen = media.formats[Number(formatIndex)];
+            if (!chosen) return;
+            if (chosen.url) media.url = chosen.url;
+            media.resolution = chosen.resolution;
+            media.selectedHeight = chosen.height || 0;
+            media.selectedMode = chosen.mode || 'video';
+            const vidEl = document.getElementById(`vid-${mediaIndex}`);
+            if (vidEl && chosen.url) vidEl.src = chosen.url;
+            const resEl = document.getElementById(`res-${mediaIndex}`);
+            if (resEl) resEl.textContent = chosen.resolution;
+            const fnameEl = document.getElementById(`fname-${mediaIndex}`);
+            if (fnameEl) {
+                fnameEl.textContent = fnameEl.textContent.replace(/\.(mp4|mp3)$/i, media.selectedMode === 'audio' ? '.mp3' : '.mp4');
+            }
+        };
+
+        window.downloadSingle = function(index) {
+            const img = currentImages[index];
+            if (!img || !img.url) return;
+            const postUrl = els.urlInput.value.trim();
+            const isMedia = img.type === 'video' || img.type === 'audio';
+            const mode = img.selectedMode || (img.type === 'audio' ? 'audio' : 'video');
+            const defaultHeight = (img.formats && img.formats[0] && img.formats[0].height) ? img.formats[0].height : 0;
+            const height = img.selectedHeight !== undefined ? img.selectedHeight : defaultHeight;
+            const fnameEl = document.getElementById(`fname-${index}`);
+            const filename = fnameEl ? fnameEl.textContent : `mediagrab_${Date.now()}.${mode === 'audio' ? 'mp3' : 'mp4'}`;
+            if (isMedia && isValidInstagramUrl(postUrl)) {
+                const jobId = `job_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+                const heightQuery = (mode === 'video' && height > 0) ? `&height=${height}` : '';
+                const mergeUrl = `${getApiOrigin()}/api/merge?url=${encodeURIComponent(postUrl)}&mode=${mode}${heightQuery}&job_id=${encodeURIComponent(jobId)}`;
+                downloadImage(mergeUrl, filename, jobId);
+            } else {
+                downloadImage(img.url, filename);
+            }
+        };
+
+        async function handleFetch(e) {
+            e.preventDefault();
+            const url = els.urlInput.value.trim();
+
+            els.validationError.classList.add('hidden');
+            if (!isValidInstagramUrl(url)) {
+                els.validationError.textContent = 'Masukkan tautan HTTP/HTTPS yang valid.';
+                els.validationError.classList.remove('hidden');
+                return;
+            }
+
+            setLoading(true);
+            const endpoint = (apiConfig.endpoint || '').trim();
+
+            if (!endpoint) {
+                setTimeout(() => {
+                    const demo = DEMO_POSTS[0];
+                    setLoading(false);
+                    renderResults(demo, true);
+                    addToHistory(url, demo.username, demo.images.length);
+                    showToast('Menampilkan pratinjau Mode Demo.', 'info');
+                }, 700);
+                return;
+            }
+
+            try {
+                const headers = { 'Content-Type': 'application/json' };
+                if (apiConfig.apiKey) {
+                    headers['Authorization'] = `Bearer ${apiConfig.apiKey}`;
+                    headers['x-api-key'] = apiConfig.apiKey;
+                }
+
+                const res = await fetch(endpoint, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        url,
+                        playlist: Boolean(els.playlistToggle && els.playlistToggle.checked)
+                    })
+                });
+
+                if (!res.ok) {
+                    throw new Error(`HTTP ${res.status}: Gagal menghubungi server API.`);
+                }
+
+                const data = await res.json();
+                if (!data.images || data.images.length === 0) {
+                    throw new Error('Tidak ada media yang ditemukan pada tautan ini.');
+                }
+
+                setLoading(false);
+                renderResults(data, false);
+                addToHistory(url, data.username || 'media', data.images.length);
+                showToast(`Berhasil mengambil ${data.images.length} media!`, 'success');
+            } catch (err) {
+                setLoading(false);
+                showToast(err.message || 'Gagal menghubungi server API.', 'error');
+            }
+        }
+
+        init();
+
+        // ============================
+        // Server Status Indicator
+        // ============================
+        function getPingUrl() {
+            return `${getApiOrigin()}/api/ping`;
+        }
+
+        function getShutdownUrl() {
+            return `${getApiOrigin()}/api/shutdown`;
+        }
+
+        function setServerStatusUI(state) {
+            const dot = document.getElementById('srv-dot');
+            const text = document.getElementById('srv-text');
+
+            if (state === 'checking') {
+                dot.style.background = '#f59e0b';
+                dot.className = 'w-2.5 h-2.5 rounded-full animate-pulse shrink-0';
+                text.textContent = 'Mengecek...';
+            } else if (state === 'online') {
+                dot.style.background = '#22c55e';
+                dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+                text.textContent = 'Server Nyala';
+            } else {
+                dot.style.background = '#ef4444';
+                dot.className = 'w-2.5 h-2.5 rounded-full shrink-0';
+                text.textContent = 'Server Mati';
+            }
+        }
+
+        let isCheckingServer = false;
+
+        async function checkServer() {
+            if (isCheckingServer) return;
+            isCheckingServer = true;
+            const pingUrl = getPingUrl();
+
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 1500);
+                await fetch(pingUrl, { method: 'GET', signal: controller.signal });
+                clearTimeout(timeoutId);
+                setServerStatusUI('online');
+            } catch {
+                setServerStatusUI('offline');
+            } finally {
+                isCheckingServer = false;
+            }
+        }
+
+        checkServer();
+        setInterval(checkServer, 2000);
+
+        window.addEventListener('beforeunload', () => {
+            navigator.sendBeacon(getShutdownUrl());
+        });
+    </script>
+</body>
+</html>
