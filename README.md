@@ -14,18 +14,25 @@ Aplikasi *local web downloader* modern untuk mengunduh foto, video, audio MP3 (3
 
 ## Prasyarat (Wajib Di-install Terlebih Dahulu)
 
-Sebelum menjalankan aplikasi, pastikan 2 hal ini sudah terpasang di PC kamu:
+Sebelum menjalankan aplikasi, pastikan **Python 3.10+** dan **FFmpeg** sudah terpasang di perangkat kamu:
 
+### Windows
 1. **Python 3.10+**  
    Download dari [python.org](https://www.python.org/downloads/).  
    > **Penting:** Saat proses instalasi di Windows, pastikan mencentang **"Add Python to PATH"**.
 
-2. **FFmpeg** (Wajib untuk menggabungkan video HD + audio dan konversi MP3)
-   - **Windows (via Winget di PowerShell / CMD):**
+2. **FFmpeg** (Wajib untuk menggabungkan video HD + audio dan konversi MP3)  
+   - Install via Winget di PowerShell / CMD:
      ```bash
      winget install Gyan.FFmpeg
      ```
    - Atau download manual dari [gyan.dev](https://www.gyan.dev/ffmpeg/builds/) lalu tambahkan folder `bin` ke *Environment Variables (PATH)*.
+
+### macOS (Mac)
+1. Install Python & FFmpeg sekaligus lewat Terminal menggunakan [Homebrew](https://brew.sh/):
+   ```bash
+   brew install python ffmpeg
+   ```
 
 ---
 
@@ -36,18 +43,26 @@ Sebelum menjalankan aplikasi, pastikan 2 hal ini sudah terpasang di PC kamu:
    git clone https://github.com/nurimanhadiyana/MediaGrab.git
    cd MediaGrab
    ```
-   *(Atau klik tombol hijau **Code → Download ZIP**, lalu ekstrak ke folder di PC.)*
+   *(Atau klik tombol hijau **Code → Download ZIP**, lalu ekstrak ke folder di PC/Mac.)*
 
 2. **Install library Python yang dibutuhkan:**
-   ```bash
-   pip install -r requirements.txt
-   ```
+   - **Windows:**
+     ```bash
+     pip install -r requirements.txt
+     ```
+   - **macOS:**
+     ```bash
+     pip3 install -r requirements.txt
+     ```
 
 3. **Jalankan aplikasi:**
-   - Klik 2x file **`MediaGrab.bat`** (Windows), **atau**
-   - Jalankan lewat terminal:
+   - **Windows:** Klik 2x file **`MediaGrab.bat`**, atau jalankan lewat terminal:
      ```bash
      python app.py
+     ```
+   - **macOS:** Jalankan lewat Terminal (di dalam folder `MediaGrab`):
+     ```bash
+     python3 app.py
      ```
    Browser akan terbuka otomatis. Pastikan indikator di pojok kiri bawah berwarna hijau (**Server Nyala**).
 
