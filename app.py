@@ -27,6 +27,16 @@ L = instaloader.Instaloader()
 DOWNLOAD_PROGRESS = {}
 
 
+def get_local_ffmpeg():
+    """Mencari binary ffmpeg lokal di folder yang sama dengan app.py (untuk Windows/macOS tanpa Homebrew)."""
+    base_dir = os.path.dirname(os.path.abspath(__file__))
+    for name in ('ffmpeg.exe', 'ffmpeg'):
+        candidate = os.path.join(base_dir, name)
+        if os.path.exists(candidate):
+            return candidate
+    return None
+
+
 def make_progress_hook(job_id):
     """Membuat hook yt-dlp untuk memperbarui progres download real-time."""
     def hook(d):
@@ -330,6 +340,7 @@ def download_zip():
     os.makedirs(files_dir, exist_ok=True)
     zip_path = os.path.join(tmp_dir, f"{zip_name}.zip")
     total = len(items)
+    local_ffmpeg = get_local_ffmpeg()
 
     def update_zip_progress(idx, msg, pct=None):
         if not job_id:
@@ -378,6 +389,8 @@ def download_zip():
                     'quiet': True,
                     'no_warnings': True,
                 }
+                if local_ffmpeg:
+                    ydl_opts['ffmpeg_location'] = local_ffmpeg
                 if is_audio:
                     ydl_opts['format'] = 'bestaudio/best'
                     ydl_opts['postprocessors'] = [{
@@ -588,6 +601,7 @@ def merge_and_download():
 
     tmp_dir = tempfile.mkdtemp(prefix='iggrab_merge_')
     out_tmpl = os.path.join(tmp_dir, '%(title).80s.%(ext)s')
+    local_ffmpeg = get_local_ffmpeg()
 
     ydl_opts = {
         'outtmpl': out_tmpl,
@@ -596,6 +610,9 @@ def merge_and_download():
         'no_warnings': True,
         'progress_hooks': [make_progress_hook(job_id)],
     }
+
+    if local_ffmpeg:
+        ydl_opts['ffmpeg_location'] = local_ffmpeg
 
     if os.path.exists('cookies.txt'):
         ydl_opts['cookiefile'] = 'cookies.txt'
@@ -683,4 +700,4 @@ def merge_and_download():
 if __name__ == '__main__':
     html_path = os.path.realpath('index.html')
     threading.Timer(0.8, lambda: webbrowser.open('file://' + html_path)).start()
-    app.run(port=5000, debug=True, use_reloader=False)
+    app.run(port=5001, debug=True, use_reloader=False)
