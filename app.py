@@ -572,6 +572,114 @@ def get_ig_media():
         return jsonify({'error': str(e)}), 500
 
 
+@app.route('/api/merge', methods=['GET'])
+def merge_and_download():
+    """Mengunduh video + auto-merge audio (atau konversi ke MP3) dengan progres real-time."""
+    url = request.args.get('url', '').strip()
+    mode = request.args.get('mode', 'video').strip().lower()
+    height_str = request.args.get('height', '').strip()
+    job_id = request.args.get('job_id', '').strip()
+
+    if not url:
+        return jsonify({'error': 'URL tidak boleh kosong'}), 400
+
+    if yt_dlp is None:
+        return jsonify({'error': 'yt-dlp belum terinstall'}), 500
+
+    tmp_dir = tempfile.mkdtemp(prefix='iggrab_merge_')
+    out_tmpl = os.path.join(tmp_dir, '%(title).80s.%(ext)s')
+
+    ydl_opts = {
+        'outtmpl': out_tmpl,
+        'noplaylist': True,
+        'quiet': True,
+        'no_warnings': True,
+        'progress_hooks': [make_progress_hook(job_id)],
+    }
+
+    if os.path.exists('cookies.txt'):
+        ydl_opts['cookiefile'] = 'cookies.txt'
+
+    if mode == 'audio':
+        ydl_opts['format'] = 'bestaudio/best'
+        ydl_opts['postprocessors'] = [{
+            'key': 'FFmpegExtractAudio',
+            'preferredcodec': 'mp3',
+            'preferredquality': '320',
+        }]
+        target_ext = '.mp3'
+        mimetype = 'audio/mpeg'
+    else:
+        if height_str.isdigit() and int(height_str) > 0:
+            h = int(height_str)
+            ydl_opts['format'] = f'bestvideo[height<={h}][ext=mp4]+bestaudio[ext=m4a]/bestvideo[height<={h}]+bestaudio/best[height<={h}]/best'
+        else:
+            ydl_opts['format'] = 'bestvideo[ext=mp4]+bestaudio[ext=m4a]/bestvideo+bestaudio/best'
+        ydl_opts['merge_output_format'] = 'mp4'
+        target_ext = '.mp4'
+        mimetype = 'video/mp4'
+
+    try:
+        if job_id:
+            DOWNLOAD_PROGRESS[job_id] = {
+                'status': 'downloading',
+                'percent': 0.0,
+                'speed': '',
+                'eta': '',
+                'message': 'Menyiapkan download...'
+            }
+
+        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+            info = ydl.extract_info(url, download=True)
+
+        downloaded_file = None
+        for fname in os.listdir(tmp_dir):
+            if fname.lower().endswith(target_ext):
+                downloaded_file = os.path.join(tmp_dir, fname)
+                break
+        if not downloaded_file:
+            all_files = [os.path.join(tmp_dir, f) for f in os.listdir(tmp_dir)]
+            if all_files:
+                downloaded_file = all_files[0]
+
+        if not downloaded_file:
+            raise Exception('File hasil download tidak ditemukan.')
+
+        title = sanitize_filename(info.get('title') if info else 'mediagrab_media', 80)
+        download_name = f"{title}{os.path.splitext(downloaded_file)[1]}"
+
+        @after_this_request
+        def cleanup(response):
+            try:
+                shutil.rmtree(tmp_dir, ignore_errors=True)
+            except Exception:
+                pass
+            return response
+
+        if job_id:
+            DOWNLOAD_PROGRESS[job_id] = {
+                'status': 'finished',
+                'percent': 100.0,
+                'speed': '',
+                'eta': '',
+                'message': 'Selesai! Mengirim ke browser...'
+            }
+
+        return send_file(downloaded_file, as_attachment=True, download_name=download_name, mimetype=mimetype)
+    except Exception as e:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        if job_id:
+            DOWNLOAD_PROGRESS[job_id] = {
+                'status': 'error',
+                'percent': 0,
+                'speed': '',
+                'eta': '',
+                'message': str(e)
+            }
+        print(f"[IGGrab] Merge error: {e}")
+        return jsonify({'error': str(e)}), 500
+
+
 if __name__ == '__main__':
     html_path = os.path.realpath('index.html')
     threading.Timer(0.8, lambda: webbrowser.open('file://' + html_path)).start()
