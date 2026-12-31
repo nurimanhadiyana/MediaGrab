@@ -91,20 +91,20 @@ MediaGrab/
 2. Klik tombol **API Config** di pojok kanan atas.
 3. Isi **URL Endpoint API** dengan:
    ```text
-   http://localhost:5000/api/download
+   http://localhost:5001/api/download
    ```
-   *(Jika mengganti port ke `5001`, sesuaikan menjadi `http://localhost:5001/api/download`.)*
+   *(Default di `app.py` menggunakan port `5001` agar tidak bentrok dengan AirPlay Receiver di macOS.)*
 4. Klik **Simpan Pengaturan**. Status di kanan atas akan berubah menjadi **API Terhubung**.
 
 ---
 
 ## Troubleshooting (Solusi Masalah Umum)
 
-### 1. macOS: Error 403 (Access Denied) saat membuka `localhost:5000`
+### 1. macOS: Error 403 (Access Denied) jika memakai `localhost:5000`
 - **Penyebab:** Port `5000` di macOS secara default dipakai oleh layanan **AirPlay Receiver** bawaan Apple.
 - **Solusi:**
-  - Matikan AirPlay Receiver di **System Settings → General → AirDrop & Handoff → AirPlay Receiver (Off)**.
-  - *Alternatif:* Ubah port di baris paling bawah `app.py` menjadi `port=5001`, lalu sesuaikan URL di **API Config** menjadi `http://localhost:5001/api/download`.
+  - Gunakan port **`5001`** (`http://localhost:5001/api/download`).
+  - *Alternatif:* Jika tetap ingin menggunakan port `5000`, matikan AirPlay Receiver di **System Settings → General → AirDrop & Handoff → AirPlay Receiver (Off)**.
 
 ### 2. Error `404` pada `/api/merge` saat klik Download
 - **Penyebab:** Versi `app.py` lama belum memiliki route `/api/merge` atau browser masih menyimpan cache `index.html` lama.
